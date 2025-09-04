@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catálogo de Aulas - Funcional 100%</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #f4f6f9;
+      color: #333;
+      position: relative;
+      min-height: 100vh;
+    }
+
+    .page-header {
+      background-color: #2c3e50;
+      color: white;
+      padding: 15px 20px;
+      font-size: 1.3em;
+      font-weight: bold;
+      text-align: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1200;
+    }
+
+    .menu-toggle {
+      position: fixed;
+      top: 15px;
+      left: 15px;
+      z-index: 1300;
+      background-color: #3498db;
+      color: white;
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 6px;
+      font-size: 1.4em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    .sidebar {
+      width: 280px;
+      background-color: #2c3e50;
+      color: white;
+      height: 100vh;
+      position: fixed;
+      left: -280px;
+      top: 0;
+      padding-top: 70px;
+      overflow-y: auto;
+      transition: left 0.3s ease;
+      z-index: 1100;
+    }
+
+    .sidebar.open {
+      left: 0;
+    }
+
+    .sidebar h2 {
+      text-align: center;
+      padding: 15px;
+      font-size: 1.3em;
+      border-bottom: 1px solid #34495e;
+    }
+
+    .sidebar ul {
+      list-style: none;
+    }
+
+    .sidebar ul li {
+      padding: 14px 20px;
+      cursor: pointer;
+      transition: background 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sidebar ul li:hover {
+      background-color: #34495e;
+    }
+
+    .sidebar ul li.active {
+      background-color: #3498db;
+      font-weight: bold;
+    }
+
+    .lesson-badge {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: #bdc3c7;
+    }
+
+    .completed {
+      background-color: #2ecc71;
+    }
+
+    .main-content {
+      margin-left: 0;
+      margin-top: 60px;
+      padding: 20px;
+      min-height: calc(100vh - 60px);
+      background-color: white;
+      transition: margin-left 0.3s ease;
+    }
+
+    .main-content.shifted {
+      margin-left: 280px;
+    }
+
+    .lesson-title {
+      font-size: 1.5em;
+      color: #2c3e50;
+      margin-bottom: 15px;
+      border-bottom: 2px solid #3498db;
+      padding-bottom: 10px;
+    }
+
+    .lesson-content {
+      font-size: 1em;
+      line-height: 1.7;
+      color: #34495e;
+    }
+
+    .lesson-video {
+      width: 100%;
+      height: 250px;
+      margin: 20px 0;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .lesson-img {
+      max-width: 100%;
+      height: auto;
+      margin: 20px 0;
+      border-radius: 8px;
+    }
+
+    .btn-complete {
+      margin-top: 20px;
+      padding: 12px 20px;
+      background-color: #3498db;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .btn-complete:hover {
+      background-color: #2980b9;
+    }
+
+    .progress-container {
+      padding: 15px 20px;
+      font-size: 0.9em;
+      color: #bdc3c7;
+      border-bottom: 1px solid #34495e;
+    }
+
+    @media (min-width: 769px) {
+      .menu-toggle {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .lesson-video {
+        height: 200px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="page-header">Curso de Programação Web</header>
+  <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+
+  <div class="sidebar" id="sidebar">
+    <h2>Minhas Aulas</h2>
+    <div class="progress-container">
+      <small>Progresso: <span id="progress-text">0/6</span></small>
+      <div style="height: 6px; background: #34495e;">
+        <div id="progress-bar" style="height: 100%; width: 0%; background: #2ecc71; border-radius: 3px;"></div>
+      </div>
+    </div>
+    <ul id="lesson-list"></ul>
+  </div>
+
+  <main class="main-content" id="main-content">
+    <h1 class="lesson-title" id="title">Bem-vindo!</h1>
+    <div class="lesson-content" id="lesson-content">
+      <p>Selecione uma aula ao lado para começar.</p>
+    </div>
+    <button class="btn-complete" onclick="markAsCompleted()">Marcar como Concluída</button>
+  </main>
+
+  <script>
+    const lessons = [
+      {
+        id: "intro",
+        title: "Introdução ao Curso",
+        content: "<p><strong>Bem-vindo!</strong> Neste curso, você aprenderá HTML, CSS e JavaScript do zero.</p><p>Ideal para iniciantes que querem construir sites modernos.</p>"
+      },
+      {
+        id: "html",
+        title: "HTML Básico",
+        content: "<p>HTML é a estrutura da web. Aprenda tags como <code><h1></code>, <code><p></code>, <code><img></code>.</p><p>Toda página começa com <code><!DOCTYPE html></code>.</p>",
+        video: "https://www.youtube.com/embed/bEoNNYyfAIA"
+      },
+      {
+        id: "css",
+        title: "CSS Estilização",
+        content: "<p>CSS transforma páginas simples em designs bonitos. Use seletores, cores e margens.</p><p>Exemplo: <code>p { color: blue; }</code></p>",
+        video: "https://www.youtube.com/embed/EdQQlxjEPIE"
+      },
+      {
+        id: "js",
+        title: "JavaScript Interativo",
+        content: "<p>Com JavaScript, seu site ganha vida! Use eventos e manipulação do DOM.</p><p>Exemplo: <code>document.getElementById('teste').style.display = 'none';</code></p>",
+        video: "https://www.youtube.com/embed/W6NZfCO5SIk"
+      },
+      {
+        id: "responsive",
+        title: "Design Responsivo",
+        content: "<p>Aprenda a fazer sites que funcionam em celular, tablet e desktop.</p><p>Flexbox e Media Queries são essenciais!</p>",
+        video: "https://www.youtube.com/embed/4WnenJYvd0A"
+      },
+      {
+        id: "final",
+        title: "Projeto Final",
+        content: "<p>Crie um portfólio com tudo que aprendeu: HTML, CSS, JS e layout responsivo.</p><p>Publique no GitHub Pages!</p>",
+        img: "https://via.placeholder.com/800x400?text=Projeto+Final"
+      }
+    ];
+
+    let userProgress = JSON.parse(localStorage.getItem('courseProgress')) || {
+      completed: [],
+      currentLesson: 'intro'
+    };
+
+    // Carrega o menu de aulas
+    function loadLessonList() {
+      const list = document.getElementById('lesson-list');
+      list.innerHTML = '';
+
+      lessons.forEach(lesson => {
+        const li = document.createElement('li');
+        li.dataset.lesson = lesson.id;
+        if (lesson.id === userProgress.currentLesson) {
+          li.classList.add('active');
+        }
+        li.innerHTML = `
+          <span class="lesson-badge ${userProgress.completed.includes(lesson.id) ? 'completed' : ''}"></span>
+          ${lesson.title}
+        `;
+        li.addEventListener('click', () => selectLesson(lesson.id));
+        list.appendChild(li);
+      });
+
+      // Carrega a aula inicial
+      const current = lessons.find(l => l.id === userProgress.currentLesson);
+      if (current) {
+        loadLessonContent(current);
+      }
+    }
+
+    // Seleciona aula ao clicar
+    function selectLesson(id) {
+      const lesson = lessons.find(l => l.id === id);
+      if (!lesson) return;
+
+      // Atualiza progresso atual
+      userProgress.currentLesson = id;
+      localStorage.setItem('courseProgress', JSON.stringify(userProgress));
+
+      // Atualiza UI
+      loadLessonContent(lesson);
+      updateActiveLessonInMenu(id);
+
+      // Fecha menu em mobile
+      if (window.innerWidth <= 768) {
+        toggleMenu();
+      }
+    }
+
+    // Atualiza o conteúdo da aula
+    function loadLessonContent(lesson) {
+      document.getElementById('title').textContent = lesson.title;
+      const contentEl = document.getElementById('lesson-content');
+      contentEl.innerHTML = lesson.content; // ← Corpo principal
+
+      // Adiciona vídeo, se existir
+      if (lesson.video) {
+        const iframe = document.createElement('iframe');
+        iframe.src = lesson.video;
+        iframe.className = 'lesson-video';
+        iframe.setAttribute('frameborder', '0');
+        iframe.setAttribute('allowfullscreen', '');
+        contentEl.appendChild(iframe);
+      }
+
+      // Adiciona imagem, se existir
+      if (lesson.img) {
+        const img = document.createElement('img');
+        img.src = lesson.img;
+        img.alt = lesson.title;
+        img.className = 'lesson-img';
+        contentEl.appendChild(img);
+      }
+    }
+
+    // Atualiza o item ativo no menu
+    function updateActiveLessonInMenu(id) {
+      document.querySelectorAll('#lesson-list li').forEach(li => {
+        li.classList.remove('active');
+        if (li.dataset.lesson === id) {
+          li.classList.add('active');
+        }
+      });
+      updateLessonBadges();
+    }
+
+    // Atualiza badges de conclusão
+    function updateLessonBadges() {
+      document.querySelectorAll('#lesson-list li').forEach(li => {
+        const badge = li.querySelector('.lesson-badge');
+        if (userProgress.completed.includes(li.dataset.lesson)) {
+          badge.classList.add('completed');
+        } else {
+          badge.classList.remove('completed');
+        }
+      });
+
+      // Atualiza barra de progresso
+      const completed = userProgress.completed.length;
+      const total = lessons.length;
+      document.getElementById('progress-text').textContent = `${completed}/${total}`;
+      document.getElementById('progress-bar').style.width = `${(completed / total) * 100}%`;
+    }
+
+    // Marcar como concluído
+    function markAsCompleted() {
+      const id = userProgress.currentLesson;
+      if (!userProgress.completed.includes(id)) {
+        userProgress.completed.push(id);
+        localStorage.setItem('courseProgress', JSON.stringify(userProgress));
+        alert('✅ Aula marcada como concluída!');
+        updateLessonBadges();
+      } else {
+        alert('✔️ Esta aula já foi concluída.');
+      }
+    }
+
+    // Toggle menu
+    function toggleMenu() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('main-content').classList.toggle('shifted');
+    }
+
+    // Inicializa
+    window.onload = function () {
+      loadLessonList();
+      updateLessonBadges();
+
+      // Em desktop, mostra o menu aberto
+      if (window.innerWidth > 768) {
+        document.getElementById('sidebar').classList.add('open');
+        document.getElementById('main-content').classList.add('shifted');
+      }
+    };
+  </script>
+</body>
+</html>
